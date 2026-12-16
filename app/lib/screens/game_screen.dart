@@ -246,7 +246,7 @@ class ActionPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: myTurn ? AppColors.gold.withOpacity(0.6) : AppColors.line),
+            border: Border.all(color: myTurn ? AppColors.gold.withValues(alpha: 0.6) : AppColors.line),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
         );

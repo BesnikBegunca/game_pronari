@@ -46,10 +46,12 @@ class _NearbyScreenState extends State<NearbyScreen> {
       c.removeListener(_onClient);
       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => LobbyScreen(connection: c)));
       c.close();
-      if (mounted) setState(() {
-        _client = null;
-        _opened = false;
-      });
+      if (mounted) {
+        setState(() {
+          _client = null;
+          _opened = false;
+        });
+      }
     }
   }
 
@@ -167,7 +169,7 @@ class _RadarState extends State<_Radar> with SingleTickerProviderStateMixin {
                   height: 60 + 110 * t,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF7CC6E8).withOpacity(1 - t)),
+                    border: Border.all(color: const Color(0xFF7CC6E8).withValues(alpha: 1 - t)),
                   ),
                 );
               }),
