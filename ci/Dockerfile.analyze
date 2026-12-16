@@ -1,0 +1,10 @@
+# Vetëm për kontroll: kompilon/analizon app-in Flutter dhe teston motorin. Nuk publikohet.
+FROM ghcr.io/cirruslabs/flutter:stable
+WORKDIR /src
+COPY . .
+WORKDIR /src/engine
+RUN dart pub get && dart test 2>&1 | tail -20
+WORKDIR /src/app
+RUN flutter pub get
+RUN flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee /tmp/analyze.txt; echo "=== ANALYZE DONE ==="; grep -E "^\s*error " /tmp/analyze.txt && exit 1 || exit 0
+CMD ["sleep", "3600"]
