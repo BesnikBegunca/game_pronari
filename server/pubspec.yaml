@@ -1,0 +1,14 @@
+name: pronari_server
+description: Serveri online i Pronarit (dhoma me kod, WebSocket).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  pronari_engine:
+    path: ../engine
+  shelf: ^1.4.1
+  shelf_web_socket: ^2.0.0
+  web_socket_channel: ^3.0.0
