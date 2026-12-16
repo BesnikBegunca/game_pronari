@@ -120,6 +120,12 @@ Future<void> main() async {
     if (req.url.path.isEmpty) {
       return Response.ok('Pronari server OK · ${_rooms.length} dhoma');
     }
+    if (req.url.path == 'privacy') {
+      return Response.ok(_privacyHtml, headers: {'content-type': 'text/html; charset=utf-8'});
+    }
+    if (req.url.path == 'support') {
+      return Response.ok(_supportHtml, headers: {'content-type': 'text/html; charset=utf-8'});
+    }
     return Response.notFound('Nuk u gjet');
   });
 
@@ -137,3 +143,39 @@ Future<void> main() async {
   final server = await io.serve(handler, InternetAddress.anyIPv4, port);
   print('Pronari server në portin ${server.port}');
 }
+
+const _style = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    '<style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;'
+    'line-height:1.6;color:#141B24}h1{margin-bottom:4px}h2{margin-top:28px}small{color:#5B6878}</style>';
+
+const _privacyHtml = '''<!doctype html><html lang="sq"><head><meta charset="utf-8"><title>Pronari – Politika e privatësisë</title>$_style</head><body>
+<h1>Pronari – Politika e privatësisë</h1><small>Përditësuar më 16 dhjetor 2026</small>
+<p>Pronari është një lojë me prona për shokë. Ne mbledhim sa më pak të dhëna të jetë e mundur.</p>
+<h2>Çfarë të dhënash përdor loja</h2>
+<ul>
+<li><b>Emri i lojtarit</b> që e shkruan vetë në app. U shfaqet lojtarëve të tjerë në të njëjtën lojë.</li>
+<li><b>Një id e rastësishme</b> e krijuar në telefonin tënd, që të mund të rilidhesh në lojë nëse të bie interneti.</li>
+<li><b>Mesazhet e chat-it</b> brenda lojës, që u dërgohen vetëm lojtarëve të asaj loje.</li>
+</ul>
+<p>Gjatë lojës online këto të dhëna mbahen përkohësisht në memorien e serverit dhe fshihen kur dhoma mbyllet
+(më së voni pas disa orësh). Nuk ruhen në databazë, nuk shiten dhe nuk u jepen palëve të treta.
+Loja nuk përdor reklama, analitikë apo gjurmim.</p>
+<h2>Loja pa internet</h2>
+<p>Për lojën pa internet app-i përdor Bluetooth-in dhe rrjetin lokal (Multipeer Connectivity të Apple)
+vetëm për t'u lidhur me telefonat e shokëve afër. Asgjë nuk dërgohet në internet.</p>
+<h2>Fëmijët</h2>
+<p>Loja nuk mbledh me dije të dhëna personale nga fëmijët.</p>
+<h2>Kontakti</h2>
+<p>Për pyetje: <a href="mailto:bb51184@ubt-uni.net">bb51184@ubt-uni.net</a></p>
+</body></html>''';
+
+const _supportHtml = '''<!doctype html><html lang="sq"><head><meta charset="utf-8"><title>Pronari – Ndihma</title>$_style</head><body>
+<h1>Pronari – Ndihma</h1>
+<h2>Si të luaj me shokët?</h2>
+<p><b>Online:</b> njëri shtyp “Krijo dhomë online” dhe u dërgon shokëve kodin 6-shifror. Të tjerët shtypin “Hyr me kod”.</p>
+<p><b>Pa internet:</b> njëri shtyp “Pa internet → Krijo lojën”, të tjerët “Bashkohu”. Mbani Bluetooth dhe Wi-Fi të ndezur.</p>
+<h2>Më ra interneti</h2>
+<p>Hap sërish app-in dhe hyr me të njëjtin kod: vazhdon aty ku e le. Deri atëherë luan një bot për ty.</p>
+<h2>Kontakti</h2>
+<p>Shkruaj në <a href="mailto:bb51184@ubt-uni.net">bb51184@ubt-uni.net</a></p>
+</body></html>''';
