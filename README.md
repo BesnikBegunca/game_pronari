@@ -90,3 +90,18 @@ Në App Store Connect krijo app-in me të njëjtin Bundle ID dhe shto testuesit 
 - Kush s'paguan dot falimenton, dhe pronat i kalojnë kreditorit. Fiton i fundit që mbetet.
 - Kur mbaron koha e radhës (opsionale), loja vazhdon automatikisht: s'blen, s'ndërton, vetëm vazhdon.
   Kur dikujt i bie interneti, luan për të një bot i kujdesshëm derisa të kthehet.
+
+## Statusi aktual
+
+- Serveri online: `https://pronari-server-production.up.railway.app` (Railway, projekti **Pronari**). Ndërtohet vetë sa herë bën push në `main`.
+- App-i lidhet me `wss://pronari-server-production.up.railway.app/ws` (`app/lib/config.dart`).
+- Privacy Policy URL: `https://pronari-server-production.up.railway.app/privacy`
+- Support URL: `https://pronari-server-production.up.railway.app/support`
+
+## Lista për App Store Connect
+
+- **App Information:** emri *Pronari*, kategoria *Games → Board*, Bundle ID `com.besnikbegunca.pronari`.
+- **Age Rating:** pa dhunë dhe pa lojëra fati me para të vërteta. Duhet të dalë 4+ (ose 9+ për shkak të chat-it).
+- **App Privacy:** "Data Not Collected" për gjurmim. Emri i lojtarit dhe chat-i janë "Other User Content", të palidhura me identitetin.
+- **Screenshots:** 6.9" (iPhone 16/17 Pro Max), të paktën 3: tabela, ankandi, dhoma me kod.
+- **Encryption:** `ITSAppUsesNonExemptEncryption = NO` (e vendos `setup_ios.sh`).
