@@ -12,7 +12,8 @@ dependencies:
   pronari_engine:
     path: ../engine
   web_socket_channel: ^3.0.1
-  flutter_nearby_connections_plus: ^1.2.2
+  flutter_nearby_connections_plus:
+    path: packages/flutter_nearby_connections_plus
   shared_preferences: ^2.3.2
   google_fonts: ^6.2.1
 

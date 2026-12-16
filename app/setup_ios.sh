@@ -37,6 +37,12 @@ echo "5/5 · Konfigurimi i Xcode dhe CocoaPods ..."
 flutter build ios --config-only --no-codesign
 if [ -f ios/Podfile ]; then
   sed -i '' "s/^# platform :ios.*/platform :ios, '13.0'/" ios/Podfile
+  # Të gjitha pod-et me iOS 13 si minimum (disa paketa të vjetra deklarojnë iOS 8).
+  if ! grep -q "IPHONEOS_DEPLOYMENT_TARGET" ios/Podfile; then
+    sed -i '' "s/    flutter_additional_ios_build_settings(target)/    flutter_additional_ios_build_settings(target)\\
+    target.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0' }/" ios/Podfile
+  fi
+  echo "--- Podfile ---"; cat ios/Podfile
   (cd ios && pod install)
 fi
 
