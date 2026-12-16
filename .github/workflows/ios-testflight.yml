@@ -72,7 +72,7 @@ jobs:
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
             PRODUCT_BUNDLE_IDENTIFIER=com.besnikbegunca.pronari \
-            archive | tail -50
+            archive
 
       - name: Dërgo në App Store Connect (TestFlight)
         env:
