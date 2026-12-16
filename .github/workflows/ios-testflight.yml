@@ -1,0 +1,93 @@
+# Ndërton app-in Pronari për iOS në një Mac të GitHub-it dhe e dërgon në TestFlight.
+# Nis: GitHub → Actions → "iOS → TestFlight" → Run workflow.
+# Sekretet që duhen (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID        Team ID nga developer.apple.com → Membership
+#   ASC_KEY_ID           Key ID i çelësit të App Store Connect API
+#   ASC_ISSUER_ID        Issuer ID (te e njëjta faqe e çelësave)
+#   ASC_KEY_P8           përmbajtja e plotë e skedarit AuthKey_XXXX.p8
+name: iOS → TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versioni (p.sh. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Kontrollo sekretet
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KID ISS P8; do
+            if [ -z "${!v}" ]; then echo "::error::Mungon sekreti për $v"; exit 1; fi
+          done
+
+      - name: Vendos çelësin e App Store Connect
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$P8" > "$HOME/private_keys/AuthKey_${KID}.p8"
+
+      - name: Testo rregullat e lojës
+        working-directory: engine
+        run: dart pub get && dart test
+
+      - name: Përgatit projektin iOS
+        working-directory: app
+        run: bash setup_ios.sh
+
+      - name: Ndërto (pa nënshkrim)
+        working-directory: app
+        run: flutter build ios --release --no-codesign --build-name "${{ inputs.version }}" --build-number "${{ github.run_number }}"
+
+      - name: Arkivo dhe nënshkruaj
+        working-directory: app/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            PRODUCT_BUNDLE_IDENTIFIER=com.besnikbegunca.pronari \
+            archive | tail -50
+
+      - name: Dërgo në App Store Connect (TestFlight)
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          sed "s/__TEAM_ID__/$TEAM/" ci/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+          echo "U dërgua! Pas 10–30 minutash build-i shfaqet te App Store Connect → TestFlight."
+
+      - name: Fshij çelësin
+        if: always()
+        run: rm -rf "$HOME/private_keys"
