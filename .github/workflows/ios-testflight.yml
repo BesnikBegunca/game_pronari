@@ -97,7 +97,7 @@ jobs:
             PRODUCT_BUNDLE_IDENTIFIER=com.besnikbegunca.pronari \
             archive
 
-      - name: Dërgo në App Store Connect (TestFlight)
+      - name: Nënshkruaj dhe dërgo në App Store Connect (TestFlight)
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
@@ -109,6 +109,9 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+          ls -la "$RUNNER_TEMP/export"
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$KID" --apiIssuer "$ISS"
           echo "U dërgua! Pas 10–30 minutash build-i shfaqet te App Store Connect → TestFlight."
 
       - name: Fshij çelësin
