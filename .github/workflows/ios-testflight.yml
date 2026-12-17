@@ -44,7 +44,31 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$HOME/private_keys"
-          printf '%s\n' "$P8" > "$HOME/private_keys/AuthKey_${KID}.p8"
+          printf '%s\n' "$P8" | tr -d '\r' > "$HOME/private_keys/AuthKey_${KID}.p8"
+
+      - name: Kontrollo çelësin API me Apple
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          F="$HOME/private_keys/AuthKey_${KID}.p8"
+          echo "Rreshti i parë: $(head -1 "$F") · rreshta: $(wc -l < "$F")"
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          python3 - <<'PY'
+          import os, time, jwt, urllib.request, urllib.error
+          kid, iss = os.environ["KID"].strip(), os.environ["ISS"].strip()
+          key = open(os.path.expanduser(f"~/private_keys/AuthKey_{kid}.p8")).read()
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                           key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          req = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=com.besnikbegunca.pronari",
+                                       headers={"Authorization": f"Bearer {tok}"})
+          try:
+              r = urllib.request.urlopen(req)
+              print("Apple e pranoi çelësin:", r.status, r.read()[:200])
+          except urllib.error.HTTPError as e:
+              print("::error::Apple e refuzoi çelësin:", e.code, e.read()[:300])
+              raise SystemExit(1)
+          PY
 
       - name: Testo rregullat e lojës
         working-directory: engine
