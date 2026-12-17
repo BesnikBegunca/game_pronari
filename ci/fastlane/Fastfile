@@ -15,6 +15,12 @@ platform :ios do
 
     setup_ci # keychain i përkohshëm në Mac-un e GitHub-it
 
+    # Certifikatat ndërmjetëse të Apple, pa to certifikata e re s'njihet si e vlefshme.
+    %w[AppleWWDRCAG3 AppleWWDRCAG6].each do |name|
+      sh("curl -sSfL -o /tmp/#{name}.cer https://www.apple.com/certificateauthority/#{name}.cer")
+      import_certificate(certificate_path: "/tmp/#{name}.cer", keychain_name: "fastlane_tmp_keychain", keychain_password: "")
+    end
+
     # Certifikata "Apple Distribution" dhe profili App Store (krijohen te Apple nëse s'ka).
     get_certificates(api_key: api_key, output_path: "#{ROOT}/build/certs")
     get_provisioning_profile(api_key: api_key, app_identifier: BUNDLE, output_path: "#{ROOT}/build/certs")
