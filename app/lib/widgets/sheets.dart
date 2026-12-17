@@ -487,13 +487,6 @@ class _LogChat extends StatefulWidget {
 
 class _LogChatState extends State<_LogChat> {
   int _tab = 0;
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -543,16 +536,9 @@ class _LogChatState extends State<_LogChat> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Row(children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _text,
-                        maxLength: 200,
-                        decoration: const InputDecoration(hintText: 'Shkruaj diçka…', counterText: ''),
-                        onSubmitted: (_) => _sendChat(),
-                      ),
-                    ),
-                    IconButton(onPressed: _sendChat, icon: const Icon(Icons.send, color: AppColors.gold)),
+                  child: Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final phrase in quickPhrases)
+                      ActionChip(label: Text(phrase), onPressed: () => widget.connection.sendChat(phrase)),
                   ]),
                 ),
               ),
@@ -560,13 +546,6 @@ class _LogChatState extends State<_LogChat> {
         );
       },
     );
-  }
-
-  void _sendChat() {
-    final t = _text.text.trim();
-    if (t.isEmpty) return;
-    widget.connection.sendChat(t);
-    _text.clear();
   }
 }
 

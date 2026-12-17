@@ -95,7 +95,7 @@ void _onConnection(WebSocketChannel ws, String? protocol) {
         if (action != null) r.host.handle(id, action);
       } else if (t == 'chat') {
         final text = (m['text'] as String? ?? '').trim();
-        if (text.isEmpty) return;
+        if (!quickPhrases.contains(text)) return;
         final name = r.host.state.playerById(id)?.name ?? '?';
         r.broadcast(Msg.chat(id, name, text.length > 200 ? text.substring(0, 200) : text));
       }

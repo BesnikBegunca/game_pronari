@@ -1,0 +1,82 @@
+# Nxjerr screenshot-et nga app-i i vërtetë (simulator iPhone) dhe plotëson faqen e App Store
+# (përshkrimi, kategoria, linket, screenshot-et) me App Store Connect API.
+name: App Store → faqja dhe screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versioni në App Store (duhet të përputhet me build-in)'
+        default: '1.0.0'
+      runner:
+        description: 'Mac-u i GitHub-it'
+        default: macos-15-intel
+
+jobs:
+  page:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 60
+    env:
+      KID: ${{ secrets.ASC_KEY_ID }}
+      ISS: ${{ secrets.ASC_ISSUER_ID }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$X"; xcodebuild -version
+
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Çelësi i App Store Connect
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
+          { echo "KID=$KID"; echo "ISS=$ISS"; } >> "$GITHUB_ENV"
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$P8" | tr -d '\r' > "$HOME/private_keys/AuthKey_${KID}.p8"
+
+      - name: Përgatit projektin iOS
+        working-directory: app
+        run: bash setup_ios.sh
+
+      - name: Nis simulatorin (iPhone Pro Max)
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']]
+          c=c or [x for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']]
+          print(c[-1]['udid'])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+
+      - name: Luaj lojën dhe nxirr screenshot-et
+        working-directory: app
+        run: |
+          flutter drive --driver=test_driver/integration_test.dart \
+            --target=integration_test/screenshots_test.dart -d "$UDID"
+          ls -la screenshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/screenshots/*.png
+
+      - name: Plotëso faqen e App Store
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography pillow || python3 -m pip install --quiet pyjwt cryptography pillow
+          python3 ci/asc_upload.py
+
+      - name: Fshij çelësin
+        if: always()
+        run: rm -rf "$HOME/private_keys"

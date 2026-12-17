@@ -93,6 +93,7 @@ class NearbyHostConnection extends LocalConnection {
         {
           final name = host.state.playerById(from)?.name ?? '?';
           final text = '${m['text'] ?? ''}';
+          if (!quickPhrases.contains(text)) return;
           addChat(name, text);
           _broadcast(Msg.chat(from, name, text));
         }

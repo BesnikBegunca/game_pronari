@@ -13,6 +13,18 @@ import 'dart:convert';
 ///   {'t':'state',   'state': {...}}
 ///   {'t':'error',   'message'}
 ///   {'t':'chat',    'from', 'name', 'text'}
+/// Chat-i lejon vetëm këto fraza të gatshme (pa tekst të lirë mes përdoruesve).
+const List<String> quickPhrases = [
+  'Përshëndetje! 👋',
+  'Fat të mbarë! 🍀',
+  'Bravo! 👏',
+  'Hajde, hidh zarat! 🎲',
+  'Ma shit këtë pronë? 🏠',
+  'Jo, s\'e shes! 😄',
+  'Oh jo… 😅',
+  'Lojë e mirë! 🤝',
+];
+
 class Msg {
   static String encode(Map<String, dynamic> m) => jsonEncode(m);
 
