@@ -91,7 +91,7 @@ jobs:
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           FASTLANE_HIDE_CHANGELOG: "1"
         run: |
-          gem install fastlane --no-document -q
+          command -v fastlane || gem install fastlane --no-document -q || sudo gem install fastlane --no-document -q
           fastlane beta
           echo "U dërgua! Pas 10–30 minutash build-i shfaqet te App Store Connect → TestFlight."
 
