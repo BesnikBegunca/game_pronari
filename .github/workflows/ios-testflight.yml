@@ -49,6 +49,10 @@ jobs:
         env:
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          # Hiq hapësirat/rreshtat bosh që shpesh mbeten kur kopjohen sekretet.
+          TEAM=$(printf '%s' "$TEAM" | tr -d '[:space:]'); KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
+          { echo "TEAM=$TEAM"; echo "KID=$KID"; echo "ISS=$ISS"; } >> "$GITHUB_ENV"
+          echo "Gjatësitë: TEAM=${#TEAM} (duhet 10), KID=${#KID} (duhet 10), ISS=${#ISS} (duhet 36)"
           mkdir -p "$HOME/private_keys"
           printf '%s\n' "$P8" | tr -d '\r' > "$HOME/private_keys/AuthKey_${KID}.p8"
 
@@ -73,7 +77,7 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
-            archive | xcbeautify
+            archive | xcbeautify; test ${PIPESTATUS[0]} -eq 0
 
       - name: Dërgo në TestFlight
         working-directory: app
