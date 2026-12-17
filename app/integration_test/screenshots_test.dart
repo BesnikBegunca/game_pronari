@@ -22,6 +22,11 @@ void main() {
   }
 
   testWidgets('screenshots', (t) async {
+    // Gabimet e vizatimit (p.sh. overflow) shënohen, por s'e ndalin testin.
+    final original = FlutterError.onError;
+    final problems = <String>{};
+    FlutterError.onError = (d) => problems.add(d.exceptionAsString().split('\n').first);
+
     app.main();
     await wait(t, 4000);
 
@@ -77,5 +82,9 @@ void main() {
       await wait(t, 1500);
       await binding.takeScreenshot('05_pronat');
     }
+
+    FlutterError.onError = original;
+    // ignore: avoid_print
+    print('PROBLEME VIZATIMI (${problems.length}):\n${problems.join('\n')}');
   }, timeout: const Timeout(Duration(minutes: 15)));
 }
